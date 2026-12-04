@@ -151,6 +151,13 @@ function shell(inner: string, pageBg: string, pre: string): string {
 }
 
 export interface EmailDesign {
+  /**
+   * La marca a la que pertenece el diseño, cuando lleva su logo y sus colores.
+   * Sin marca, el diseño es neutro y sirve para cualquiera. Un volante con el
+   * logo de Proyectamos no se le puede ofrecer a quien está trabajando con
+   * Pegaplay: saldría un correo firmado por quien no es.
+   */
+  marca?: string;
   id: string;
   name: string;
   description: string;
@@ -255,6 +262,7 @@ const ICA_YEARS = ['2020', '2021', '2022', '2023', '2024', '2025']
 export const DESIGNS: EmailDesign[] = [
   {
     id: 'proy-ica',
+    marca: 'proyectamos',
     name: 'Proyectamos · ICA',
     description: 'Volante Industria y Comercio (ICA) con la marca Proyectamos.',
     defaults: {
@@ -300,6 +308,7 @@ export const DESIGNS: EmailDesign[] = [
   },
   {
     id: 'proy-renta',
+    marca: 'proyectamos',
     name: 'Proyectamos · Renta',
     description: 'Volante Declaración de Renta (personas obligadas) con la marca Proyectamos.',
     defaults: {
@@ -448,6 +457,11 @@ export const DESIGNS: EmailDesign[] = [
       ),
   },
 ];
+
+/** Los diseños que puede usar una marca: los suyos y los neutros. */
+export function designsForMarca(clave: string | undefined): EmailDesign[] {
+  return DESIGNS.filter((d) => d.marca === undefined || d.marca === clave);
+}
 
 export const DEFAULT_FIELDS: TemplateFields = {
   company: 'Proyectamos Asesoría Integral S.A.S.',

@@ -30,9 +30,39 @@ export const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+/**
+ * La marca sobre la que trabaja la pantalla (Proyectamos o Pegaplay).
+ *
+ * Va aquí y no en cada llamada porque afecta a casi todas: prospectos,
+ * plantillas, campañas, envíos, respuestas y el panel gerencial. Ponerla en el
+ * interceptor evita que una pantalla nueva se olvide de pasarla y acabe
+ * mostrando los datos de la otra empresa, que es justo lo que no puede pasar.
+ *
+ * Los endpoints que no la usan ignoran el parámetro de sobra.
+ */
+let marcaId: string | null = null;
+
+export function setMarcaId(id: string | null): void {
+  marcaId = id;
+}
+
+export function getMarcaId(): string | null {
+  return marcaId;
+}
+
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (accessToken) {
     config.headers.set('Authorization', `Bearer ${accessToken}`);
+  }
+  // `/marcas` es la lista de marcas: no se filtra por marca a sí misma. Y si
+  // una llamada ya trae su propia marca, esa manda.
+  const esListaDeMarcas = config.url === '/marcas';
+  const yaLaTrae =
+    config.params !== null &&
+    typeof config.params === 'object' &&
+    'marca_id' in (config.params as Record<string, unknown>);
+  if (marcaId && !esListaDeMarcas && !yaLaTrae) {
+    config.params = { ...(config.params as Record<string, unknown> | undefined), marca_id: marcaId };
   }
   return config;
 });

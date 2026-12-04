@@ -15,6 +15,7 @@ import {
   Wallet,
   BellRing,
   Globe,
+  Building2,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -75,6 +76,7 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: FileSpreadsheet,
         permission: 'prospects.view',
       },
+      { label: 'Empresas', to: '/admin/empresas', icon: Building2, permission: 'marcas.view' },
       { label: 'Página web', to: '/admin/sitio', icon: Globe, permission: 'site.view' },
     ],
   },

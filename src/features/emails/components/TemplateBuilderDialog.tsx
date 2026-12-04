@@ -18,12 +18,13 @@ import { cn } from '@/lib/utils';
 import { createTemplate } from '@/features/emails/api/emails.api';
 import {
   DEFAULT_FIELDS,
-  DESIGNS,
+  designsForMarca,
   detectVariables,
   withSampleData,
   type TemplateFields,
 } from '@/features/emails/lib/templates';
 import { apiErrorMessage } from '@/api/client';
+import { useMarca } from '@/features/marcas/hooks/useMarca';
 
 export function TemplateBuilderDialog({
   open,
@@ -33,22 +34,50 @@ export function TemplateBuilderDialog({
   onOpenChange: (o: boolean) => void;
 }) {
   const qc = useQueryClient();
-  const [designId, setDesignId] = useState(DESIGNS[0]!.id);
+  // Solo los diseños que puede usar la marca con la que se está trabajando: los
+  // suyos y los neutros. Un volante con el logo de otra empresa no se ofrece.
+  const { marca } = useMarca();
+  const disenos = useMemo(() => designsForMarca(marca?.clave), [marca?.clave]);
+  const primero = disenos[0];
+  // Los datos de la empresa que van en el encabezado y el pie del diseño salen
+  // de la marca; si no, un correo de Pegaplay saldría firmado por Proyectamos.
+  const deLaMarca = useMemo<Partial<TemplateFields>>(
+    () =>
+      marca
+        ? {
+            company: marca.razon_social,
+            signature: `Cordialmente,
+Equipo ${marca.nombre}`,
+            contact: [marca.responder_a || marca.remitente, marca.dominio]
+              .filter(Boolean)
+              .join(' · '),
+          }
+        : {},
+    [marca],
+  );
+  const [designId, setDesignId] = useState(primero?.id ?? '');
   const [name, setName] = useState('');
   const [subject, setSubject] = useState('Información de su firma contable');
   const [fields, setFields] = useState<TemplateFields>({
     ...DEFAULT_FIELDS,
-    ...(DESIGNS[0]!.defaults ?? {}),
+    ...(primero?.defaults ?? {}),
   });
+  // Al abrir el diálogo los datos de la empresa se ponen al día con la marca
+  // elegida; lo que el usuario ya haya escrito en esta sesión no se toca.
+  const [marcaAplicada, setMarcaAplicada] = useState<string | undefined>(undefined);
+  if (open && marca && marcaAplicada !== marca.id) {
+    setMarcaAplicada(marca.id);
+    setFields((f) => ({ ...f, ...deLaMarca }));
+  }
   const [mode, setMode] = useState<'design' | 'html'>('design');
   const [guiaOpen, setGuiaOpen] = useState(false);
   const [customHtml, setCustomHtml] = useState(
     '<div style="font-family:Arial,sans-serif;padding:24px;">\n  <h1>Tu título</h1>\n  <p>Pega aquí tu HTML. Puedes usar $razon_social, $nit, $ciudad.</p>\n</div>',
   );
 
-  const design = DESIGNS.find((d) => d.id === designId) ?? DESIGNS[0]!;
+  const design = disenos.find((d) => d.id === designId) ?? primero;
   const html = useMemo(
-    () => (mode === 'html' ? customHtml : design.render(fields)),
+    () => (mode === 'html' ? customHtml : (design?.render(fields) ?? '')),
     [mode, customHtml, design, fields],
   );
   const preview = useMemo(() => withSampleData(html), [html]);
@@ -115,13 +144,14 @@ export function TemplateBuilderDialog({
                 Diseño
               </Label>
               <div className="grid grid-cols-2 gap-2">
-                {DESIGNS.map((d) => (
+                {disenos.map((d) => (
                   <button
                     key={d.id}
                     type="button"
                     onClick={() => {
                       setDesignId(d.id);
-                      if (d.defaults) setFields({ ...DEFAULT_FIELDS, ...d.defaults });
+                      if (d.defaults)
+                        setFields({ ...DEFAULT_FIELDS, ...deLaMarca, ...d.defaults });
                     }}
                     className={cn(
                       'relative overflow-hidden rounded-lg border text-left transition',
@@ -149,7 +179,11 @@ export function TemplateBuilderDialog({
                   </button>
                 ))}
               </div>
-              <p className="mt-1.5 text-xs text-muted-foreground">{design.description}</p>
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                {design?.description ??
+                  `${marca?.nombre ?? 'Esta empresa'} todavía no tiene diseños propios. ` +
+                    'Puede escribir el correo a mano o pegar su HTML.'}
+              </p>
             </div>
             )}
 

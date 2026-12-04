@@ -72,6 +72,9 @@ const ServicesPage = lazy(() =>
 const CiiuPage = lazy(() =>
   import('@/features/admin/ciiu/CiiuPage').then((m) => ({ default: m.CiiuPage })),
 );
+const MarcasPage = lazy(() =>
+  import('@/features/marcas/pages/MarcasPage').then((m) => ({ default: m.MarcasPage })),
+);
 const SiteContentPage = lazy(() =>
   import('@/features/site/pages/SiteContentPage').then((m) => ({
     default: m.SiteContentPage,
@@ -253,6 +256,14 @@ export function App() {
             element={
               <ProtectedRoute requires="prospects.view">
                 <CiiuPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/empresas"
+            element={
+              <ProtectedRoute requires="marcas.view">
+                <MarcasPage />
               </ProtectedRoute>
             }
           />

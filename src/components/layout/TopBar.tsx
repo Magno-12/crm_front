@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
+import { MarcaSelector } from '@/features/marcas/components/MarcaSelector';
 
 interface TopBarProps {
   onOpenMobileNav: () => void;
@@ -75,6 +76,10 @@ export function TopBar({ onOpenMobileNav }: TopBarProps) {
       </Button>
 
       <div className="flex-1" />
+
+      {/* La empresa desde la que se trabaja, siempre visible: de ella depende
+          todo lo que se ve y a qué base se le escribe. */}
+      <MarcaSelector />
 
       {/* Solo la fecha y hora del día. El control de entradas y salidas vive en
           Administración → Sesiones, no a la vista del usuario. */}

@@ -84,6 +84,20 @@ export function ProspectDetailPage() {
   );
   const blockedAt = (prospect as { email_opt_out_at?: string | null }).email_opt_out_at;
 
+  // Habeas data (Ley 1581): de dónde sale el permiso para escribirle. Si alguien
+  // reclama hay que poder mostrar quién autorizó, cuándo y por qué medio.
+  const habeas = prospect as {
+    autorizacion_estado?: string | null;
+    autorizacion_fecha?: string | null;
+    autorizacion_medio?: string | null;
+  };
+  const AUTORIZACION: Record<string, string> = {
+    pendiente: 'Pendiente (fuente pública)',
+    otorgada: 'Otorgada',
+    no_aplica: 'No aplica',
+    revocada: 'Revocada (pidió la baja)',
+  };
+
   const onConvert = async () => {
     try {
       await convert.mutateAsync(prospect.id);
@@ -191,6 +205,18 @@ export function ProspectDetailPage() {
             <InfoRow label="Matrícula mercantil" value={formatDate(prospect.fecha_matricula)} />
             <InfoRow label="Renovación" value={formatDate(prospect.fecha_renovacion)} />
             <InfoRow label="Origen" value={prospect.source} />
+            {habeas.autorizacion_estado && (
+              <InfoRow
+                label="Autorización de datos"
+                value={
+                  (AUTORIZACION[habeas.autorizacion_estado] ?? habeas.autorizacion_estado) +
+                  (habeas.autorizacion_fecha
+                    ? ` · ${formatDate(habeas.autorizacion_fecha)}`
+                    : '') +
+                  (habeas.autorizacion_medio ? ` · ${habeas.autorizacion_medio}` : '')
+                }
+              />
+            )}
             <InfoRow label="Creado" value={formatDate(prospect.created_at)} />
             {blocked && (
               <InfoRow label="Bloqueado desde" value={formatDateTime(blockedAt) ?? 'Sí'} />
