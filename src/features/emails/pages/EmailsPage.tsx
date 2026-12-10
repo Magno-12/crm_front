@@ -321,7 +321,9 @@ function CampaignDialog({
   const [segmento, setSegmento] = useState('all');
   const [estado, setEstado] = useState('all');
   const [ciiu, setCiiu] = useState('');
-  // Territorio: la firma arma campañas por departamento y por municipio.
+  // Territorio: la base nacional viene por región, departamento y municipio.
+  // Los envíos arrancan por una región concreta (la Pacífica, por el Valle).
+  const [region, setRegion] = useState('all');
   const [departamento, setDepartamento] = useState('all');
   const [municipio, setMunicipio] = useState('all');
   const [zona, setZona] = useState('all');
@@ -372,14 +374,19 @@ function CampaignDialog({
     enabled: open && debouncedCiiu.length >= 2,
   });
 
-  const departamentos = useQuery({
+  const regiones = useQuery({
     queryKey: ['ubicaciones'],
     queryFn: () => getUbicaciones(),
     enabled: open,
   });
+  const departamentos = useQuery({
+    queryKey: ['ubicaciones', 'region', region],
+    queryFn: () => getUbicaciones({ region }),
+    enabled: open && region !== 'all',
+  });
   const municipios = useQuery({
-    queryKey: ['ubicaciones', departamento],
-    queryFn: () => getUbicaciones(departamento),
+    queryKey: ['ubicaciones', 'depto', departamento],
+    queryFn: () => getUbicaciones({ departamento }),
     enabled: open && departamento !== 'all',
   });
   const zonasQ = useQuery({ queryKey: ['zonas'], queryFn: getZonas, enabled: open });
@@ -388,6 +395,7 @@ function CampaignDialog({
     segmento: segmento === 'all' ? undefined : segmento,
     estado: estado === 'all' ? undefined : estado,
     actividad_ciiu: debouncedCiiu || undefined,
+    region: region === 'all' ? undefined : region,
     departamento: departamento === 'all' ? undefined : departamento,
     ciudad: municipio === 'all' ? undefined : municipio,
     zona: zona === 'all' ? undefined : zona,
@@ -499,6 +507,29 @@ function CampaignDialog({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
+              <Label className="mb-1.5 block">Región (opcional)</Label>
+              <Select
+                value={region}
+                onValueChange={(v) => {
+                  setRegion(v);
+                  setDepartamento('all');
+                  setMunicipio('all');
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas las regiones</SelectItem>
+                  {(regiones.data ?? []).map((r) => (
+                    <SelectItem key={r} value={r}>
+                      {r}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
               <Label className="mb-1.5 block">Departamento (opcional)</Label>
               <Select
                 value={departamento}
@@ -506,9 +537,10 @@ function CampaignDialog({
                   setDepartamento(v);
                   setMunicipio('all');
                 }}
+                disabled={region === 'all'}
               >
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue placeholder="Elija primero la región" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos los departamentos</SelectItem>

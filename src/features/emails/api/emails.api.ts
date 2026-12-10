@@ -77,6 +77,7 @@ export interface CampaignFilters {
   estado?: string;
   actividad_ciiu?: string;
   /** Territorio: la firma trabaja las campañas por zona. */
+  region?: string;
   departamento?: string;
   ciudad?: string;
   zona?: string;

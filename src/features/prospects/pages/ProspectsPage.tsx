@@ -200,7 +200,9 @@ export function ProspectsPage() {
   const [segmento, setSegmento] = useState<string>('all');
   const [ciiu, setCiiu] = useState('');
   const [regimen, setRegimen] = useState('');
-  // Territorio: las bases vienen por departamento, municipio y zona comercial.
+  // Territorio: la base nacional viene por región, departamento y municipio, y
+  // la firma trabaja además por zona comercial.
+  const [region, setRegion] = useState('all');
   const [departamento, setDepartamento] = useState('all');
   const [municipio, setMunicipio] = useState('all');
   const [zona, setZona] = useState('all');
@@ -234,6 +236,7 @@ export function ProspectsPage() {
     estado: estado === 'all' ? undefined : estado,
     segmento: segmento === 'all' ? undefined : segmento,
     actividad_ciiu: debouncedCiiu || undefined,
+    region: region === 'all' ? undefined : region,
     departamento: departamento === 'all' ? undefined : departamento,
     ciudad: municipio === 'all' ? undefined : municipio,
     zona: zona === 'all' ? undefined : zona,
@@ -247,10 +250,15 @@ export function ProspectsPage() {
     page,
     page_size: 20,
   };
-  const departamentos = useQuery({ queryKey: ['ubicaciones'], queryFn: () => getUbicaciones() });
+  const regiones = useQuery({ queryKey: ['ubicaciones'], queryFn: () => getUbicaciones() });
+  const departamentos = useQuery({
+    queryKey: ['ubicaciones', 'region', region],
+    queryFn: () => getUbicaciones({ region }),
+    enabled: region !== 'all',
+  });
   const municipios = useQuery({
-    queryKey: ['ubicaciones', departamento],
-    queryFn: () => getUbicaciones(departamento),
+    queryKey: ['ubicaciones', 'depto', departamento],
+    queryFn: () => getUbicaciones({ departamento }),
     enabled: departamento !== 'all',
   });
   const zonasQ = useQuery({ queryKey: ['zonas'], queryFn: getZonas });
@@ -414,6 +422,31 @@ export function ProspectsPage() {
             />
           </div>
           <div>
+            <label className="mb-1 block text-xs text-muted-foreground">Región</label>
+            <Select
+              value={region}
+              onValueChange={(v) => {
+                setRegion(v);
+                // Al cambiar de región, lo de abajo deja de tener sentido.
+                setDepartamento('all');
+                setMunicipio('all');
+                setPage(1);
+              }}
+            >
+              <SelectTrigger aria-label="Filtrar por región">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas</SelectItem>
+                {(regiones.data ?? []).map((r) => (
+                  <SelectItem key={r} value={r}>
+                    {r}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
             <label className="mb-1 block text-xs text-muted-foreground">Departamento</label>
             <Select
               value={departamento}
@@ -422,9 +455,10 @@ export function ProspectsPage() {
                 setMunicipio('all');
                 setPage(1);
               }}
+              disabled={region === 'all'}
             >
               <SelectTrigger aria-label="Filtrar por departamento">
-                <SelectValue />
+                <SelectValue placeholder="Elija una región" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos</SelectItem>

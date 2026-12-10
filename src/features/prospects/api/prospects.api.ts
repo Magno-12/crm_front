@@ -22,6 +22,7 @@ export interface ProspectFilters {
   activos_min?: string;
   activos_max?: string;
   en_gestion?: boolean;
+  region?: string;
   departamento?: string;
   ciudad_like?: string;
   zona?: string;

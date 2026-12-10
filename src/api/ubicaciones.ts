@@ -1,9 +1,21 @@
 import { api } from '@/api/client';
 
-/** Departamentos de la base; con `departamento`, sus municipios. */
-export async function getUbicaciones(departamento?: string): Promise<string[]> {
+/**
+ * Un nivel del filtro en cascada región → departamento → municipio.
+ *
+ * Sin argumentos devuelve las regiones; con `region`, sus departamentos; con
+ * `departamento`, sus municipios. Siempre sale de lo que hay cargado, así que
+ * nunca ofrece un filtro que no devuelve nada.
+ */
+export async function getUbicaciones(
+  filtro: { region?: string; departamento?: string } = {},
+): Promise<string[]> {
   const { data } = await api.get<string[]>('/prospects/ubicaciones', {
-    params: departamento ? { departamento } : undefined,
+    params: filtro.departamento
+      ? { departamento: filtro.departamento }
+      : filtro.region
+        ? { region: filtro.region }
+        : undefined,
   });
   return data;
 }
