@@ -107,7 +107,9 @@ export function ImportDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {cooperativas ? 'Importar cooperativas desde Excel' : 'Importar prospectos desde Excel'}
+            {cooperativas
+              ? 'Importar cooperativas desde Excel'
+              : 'Importar prospectos desde Excel o CSV'}
           </DialogTitle>
           <DialogDescription>
             {cooperativas ? (
@@ -148,11 +150,15 @@ export function ImportDialog({
 
         {!jobId && (
           <div className="space-y-2">
-            <Label htmlFor="excel">Archivo .xlsx</Label>
+            <Label htmlFor="excel">{cooperativas ? 'Archivo .xlsx' : 'Archivo .xlsx o .csv'}</Label>
             <Input
               id="excel"
               type="file"
-              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              accept={
+                cooperativas
+                  ? '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                  : '.xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv'
+              }
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
             <p className="text-xs text-muted-foreground">

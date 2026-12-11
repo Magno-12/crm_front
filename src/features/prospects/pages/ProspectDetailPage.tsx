@@ -91,6 +91,17 @@ export function ProspectDetailPage() {
     autorizacion_fecha?: string | null;
     autorizacion_medio?: string | null;
   };
+  // Procedencia y clasificación que trae la base empresarial. La fuente no es
+  // un adorno: el artículo 12 de la Ley 1581 obliga a poder decirle al titular
+  // de dónde se obtuvo su dato.
+  const base = prospect as {
+    region?: string | null;
+    fuente?: string | null;
+    tipo_organizacion?: string | null;
+    tamano?: string | null;
+    segmento_comercial?: string | null;
+    llave_unica?: string | null;
+  };
   const AUTORIZACION: Record<string, string> = {
     pendiente: 'Pendiente (fuente pública)',
     otorgada: 'Otorgada',
@@ -180,7 +191,11 @@ export function ProspectDetailPage() {
             />
             <InfoRow
               label="Ciudad"
-              value={[prospect.ciudad, prospect.departamento].filter(Boolean).join(', ') || '—'}
+              value={
+                [prospect.ciudad, prospect.departamento, base.region]
+                  .filter(Boolean)
+                  .join(', ') || '—'
+              }
               icon={<MapPin className="h-4 w-4" />}
             />
             <InfoRow
@@ -205,6 +220,15 @@ export function ProspectDetailPage() {
             <InfoRow label="Matrícula mercantil" value={formatDate(prospect.fecha_matricula)} />
             <InfoRow label="Renovación" value={formatDate(prospect.fecha_renovacion)} />
             <InfoRow label="Origen" value={prospect.source} />
+            {base.fuente && <InfoRow label="Fuente del dato" value={base.fuente} />}
+            {base.tipo_organizacion && (
+              <InfoRow label="Tipo de organización" value={base.tipo_organizacion} />
+            )}
+            {base.tamano && <InfoRow label="Tamaño" value={base.tamano} />}
+            {base.segmento_comercial && (
+              <InfoRow label="Segmento comercial" value={base.segmento_comercial} />
+            )}
+            {base.llave_unica && <InfoRow label="Llave única" value={base.llave_unica} />}
             {habeas.autorizacion_estado && (
               <InfoRow
                 label="Autorización de datos"
