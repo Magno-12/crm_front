@@ -55,6 +55,7 @@ import {
   formatearTelefono,
   paraMarcar,
 } from '@/features/prospects/lib/telefono';
+import { Paginacion, TAMANOS_PAGINA } from '@/components/common/Paginacion';
 import { formatDate } from '@/lib/utils';
 import { apiErrorMessage, getAccessToken } from '@/api/client';
 import {
@@ -215,6 +216,7 @@ export function ProspectsPage() {
   const [envios, setEnvios] = useState('all');
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(TAMANOS_PAGINA[0] as number);
   const [formOpen, setFormOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [purgeOpen, setPurgeOpen] = useState(false);
@@ -248,7 +250,7 @@ export function ProspectsPage() {
     activos_min: debouncedActMin || undefined,
     activos_max: debouncedActMax || undefined,
     page,
-    page_size: 20,
+    page_size: pageSize,
   };
   const regiones = useQuery({ queryKey: ['ubicaciones'], queryFn: () => getUbicaciones() });
   const departamentos = useQuery({
@@ -655,29 +657,17 @@ export function ProspectsPage() {
       )}
 
       {data && data.total > 0 && (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>
-            {data.total} prospecto{data.total !== 1 ? 's' : ''}
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={!data.has_prev}
-              onClick={() => setPage((p) => p - 1)}
-            >
-              Anterior
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={!data.has_next}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Siguiente
-            </Button>
-          </div>
-        </div>
+        <Paginacion
+          total={data.total}
+          page={page}
+          pageSize={pageSize}
+          onPage={setPage}
+          onPageSize={(n) => {
+            setPageSize(n);
+            setPage(1);
+          }}
+          etiqueta="prospecto"
+        />
       )}
 
       <RegistroContactoDialog
